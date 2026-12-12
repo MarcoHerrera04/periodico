@@ -1,0 +1,14 @@
+<!-- templates/articulos/nuevo.html -->
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block titulo %}Nuevo artículo{% endblock titulo %}
+{% block contenido %}
+    <h1 class="h3 mb-3">Nuevo artículo</h1>
+    <form action="" method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button type="submit" class="btn btn-primary">Publicar</button>
+    </form>
+{% endblock contenido %}

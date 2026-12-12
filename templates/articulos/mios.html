@@ -1,0 +1,23 @@
+<!-- templates/articulos/mios.html -->
+{% extends "base.html" %}
+
+{% block titulo %}Mis artículos{% endblock titulo %}
+
+{% block contenido %}
+    <h1 class="h3 mb-4">Mis artículos</h1>
+    {% for articulo in articulo_list %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="card-title h5">
+                    <a href="{{ articulo.get_absolute_url }}">{{ articulo.titulo }}</a>
+                </h2>
+                <p class="card-subtitle mb-2 text-body-secondary small">
+                    {{ articulo.fecha|date:"j \d\e F \d\e Y"|lower }} · {{ articulo.comentarios.count }} comentario{{ articulo.comentarios.count|pluralize }}
+                </p>
+                <p class="card-text">{{ articulo.cuerpo|truncatewords:30 }}</p>
+            </div>
+        </div>
+    {% empty %}
+        <p>Todavía no has escrito artículos. <a href="{% url 'articulo_nuevo' %}">Escribe el primero</a>.</p>
+    {% endfor %}
+{% endblock contenido %}

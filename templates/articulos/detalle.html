@@ -1,0 +1,50 @@
+<!-- templates/articulos/detalle.html -->
+{% extends "base.html" %}
+
+{% load crispy_forms_tags %}
+
+{% block titulo %}{{ articulo.titulo }}{% endblock titulo %}
+{% block contenido %}
+    <article>
+        <h1>{{ articulo.titulo }}</h1>
+        <p class="text-body-secondary">
+            Por {{ articulo.autor.username }} · {{ articulo.fecha|date:"j \d\e F \d\e Y, H:i"|lower }}
+        </p>
+        <p>{{ articulo.cuerpo|linebreaksbr }}</p>
+    </article>
+    {% if user == articulo.autor %}
+        <div class="mb-4">
+            <a class="btn btn-outline-primary" href="{% url 'articulo_editar' articulo.pk %}">Editar</a>
+            <a class="btn btn-outline-danger" href="{% url 'articulo_eliminar' articulo.pk %}">Eliminar</a>
+        </div>
+    {% endif %}
+    <section class="mb-4">
+        <h2 class="h5">Comentarios ({{ articulo.comentarios.count }})</h2>
+        {% for comentario in articulo.comentarios.all %}
+            <div class="border-start border-3 ps-3 mb-3">
+                <p class="mb-1">{{ comentario.comentario }}</p>
+                <p class="small text-body-secondary mb-1">
+                    {{ comentario.autor.username }} · {{ comentario.fecha|date:"j \d\e F, H:i"|lower }}
+                </p>
+                {% if user == comentario.autor %}
+                    <form action="{% url 'comentario_eliminar' comentario.pk %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0">Eliminar</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="text-body-secondary">Todavía no hay comentarios.</p>
+        {% endfor %}
+        {% if user.is_authenticated %}
+            <form action="{% url 'articulo_comentar' articulo.pk %}" method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary">Comentar</button>
+            </form>
+        {% else %}
+            <p><a href="{% url 'login' %}?next={{ request.path }}">Inicia sesión</a> para comentar.</p>
+        {% endif %}
+    </section>
+    <p><a href="{% url 'articulo_lista' %}">Volver a los artículos</a></p>
+{% endblock contenido %}
